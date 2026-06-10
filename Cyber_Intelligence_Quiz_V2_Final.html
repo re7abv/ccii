@@ -1,0 +1,152 @@
+<!DOCTYPE html><html><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>Cyber Intelligence Quiz V2</title>
+<style>
+body{font-family:Arial;margin:0;background:#0f172a;color:#fff}
+.light{background:#f4f4f4;color:#111}
+.top{padding:12px;position:sticky;top:0;background:#111827}
+.card{max-width:950px;margin:20px auto;background:rgba(255,255,255,.08);padding:24px;border-radius:22px;backdrop-filter:blur(10px)}
+.opt{display:block;width:100%;padding:14px;margin:8px 0;border:none;border-radius:12px;font-size:18px;cursor:pointer}
+.correct{background:#16a34a;color:#fff} .wrong{background:#dc2626;color:#fff}
+.bar{height:12px;background:#334155;border-radius:20px} .fill{height:12px;background:#22c55e;border-radius:20px;width:0}
+button{padding:10px 14px;margin:4px;border:none;border-radius:10px;cursor:pointer}
+</style></head><body>
+<div class='top'>
+<button onclick='toggleMode()'>Dark/Light</button>
+<button onclick='shuffleQuiz()'>Random Exam</button>
+<div class='bar'><div id='fill' class='fill'></div></div>
+<div id='stats'></div>
+</div>
+<div class='card'>
+<h2 id='q'></h2>
+<div id='opts'></div>
+<div id='timer'></div>
+<div id='review'></div>
+<button onclick='prevQ()'>Previous</button>
+<button onclick='nextQ(true)'>Next</button>
+</div>
+<div id='results' class='card' style='display:none'></div>
+<script>
+let questions=[{"q": "Which of the following is not a core domain of cyber intelligence?", "options": ["human", "digital", "Economic", "electronic"], "answer": 2}, {"q": "What is the role of insider threat intelligence?", "options": ["Preventing external cyberattacks", "Analyzing cybercriminal behavior", "Managing public relations", "Regulating cloud computing services"], "answer": 1}, {"q": "Which historical event significantly influenced the early development of cyber intelligence?", "options": ["The Cold War", "The Industrial Revolution", "The Renaissance", "World War I"], "answer": 0}, {"q": "What are key components of a cyber-intelligence framework?", "options": ["Data collection", "Threat analysis", "Incident response", "All of the above"], "answer": 3}, {"q": "Which cybersecurity measures rely on cyber intelligence?", "options": ["Endpoint security", "Network security", "Cloud security", "All of the above"], "answer": 3}, {"q": "Which factors influence cyber intelligence effectiveness?", "options": ["Data accuracy", "Timely analysis", "Effective collaboration", "All of the above"], "answer": 3}, {"q": "What major privacy law regulates data protection in the European Union?", "options": ["GDPR", "HIPAA", "CISA", "PATRIOT Act"], "answer": 0}, {"q": "What are the ethical concerns related to cyber intelligence?", "options": ["Cybersecurity training", "Data privacy and surveillance", "Developing new software", "Creating digital advertisements"], "answer": 1}, {"q": "What U S legislation expanded surveillance powers for intelligence agencies?", "options": ["GDPR", "USA PATRIOT Act", "The Digital Services Act", "The Espionage Act"], "answer": 1}, {"q": "What motivates cybercriminal organizations?", "options": ["Public awareness campaigns", "Financial gain", "Promoting cybersecurity ethics", "Providing cybersecurity training"], "answer": 1}, {"q": "What does OSINT stand for in cyber intelligence?", "options": ["Open-Source Intelligence", "Offensive Security Integration", "Online Security Information Network", "Operational Signals Intelligence"], "answer": 0}, {"q": "Which technology is commonly used for cyber threat intelligence?", "options": ["Artificial Intelligence", "Blockchain", "Intrusion Detection Systems (IDS)", "Cloud computing"], "answer": 0}, {"q": "What is the primary purpose of a cyber-kill chain?", "options": ["To outline the steps of a cyber-attack", "To identify security patches for software", "To improve network speed", "To create new encryption algorithms"], "answer": 0}, {"q": "Which type of cyber-attack involves unauthorized access to sensitive data?", "options": ["Data breach", "Phishing attack", "Distributed Denial of Service (DDoS) attack", "Malware infection"], "answer": 0}, {"q": "What are the primary objectives of cyber intelligence?", "options": ["Threat detection", "Risk mitigation", "Enhancing cybersecurity awareness", "All of the above"], "answer": 3}, {"q": "Cyber intelligence uses which data sources?", "options": ["Social media monitoring", "Threat intelligence platforms", "Dark web analysis", "All of the above"], "answer": 3}, {"q": "Which field is defined as the practice of protecting systems, networks, and data from attacks?", "options": ["Cyber Intelligence", "Data Science", "Cybersecurity", "Digital Forensics"], "answer": 2}, {"q": "Which ethical practice involves communicating data collection practices to the public?", "options": ["Oversight", "Transparency", "Civil Liberties", "Confidentiality"], "answer": 1}, {"q": "Which future concern involves distinguishing real data from manipulated data?", "options": ["AI Bias", "Quantum Encryption", "Deepfakes", "Skill Gaps"], "answer": 2}, {"q": "What future challenge raises concerns about bias in threat detection?", "options": ["AI Bias", "Deepfakes", "Quantum Encryption", "Data Overload"], "answer": 0}, {"q": "Threat intelligence gathering includes monitoring which of the following?", "options": ["Open-source intelligence (OSINT)", "Dark web monitoring", "Internal security logs", "All of the above"], "answer": 3}, {"q": "Predictive analysis is a core component of:", "options": ["Cybersecurity", "Cyber Intelligence", "Network Administration", "Customer Support"], "answer": 1}, {"q": "What is a major hurdle for organizations lacking intelligence analysis expertise?", "options": ["Data Overload", "Skill Gaps", "Real-time updates", "AI Bias"], "answer": 1}, {"q": "Automation in Cyber Intelligence is primarily used to improve:", "options": ["Efficiency", "Employee morale", "Physical security", "Graphics quality"], "answer": 0}, {"q": "Which of these is primarily a defensive strategy?", "options": ["Cyber Intelligence", "Cybersecurity", "Offensive Hacking", "Social Engineering"], "answer": 1}, {"q": "What are the three main domains of cyber intelligence?", "options": ["Human, Digital, Electronic", "Physical, Digital, Social", "Cyber, Social, Mechanical", "Intelligence, Cyber, Defense"], "answer": 0}, {"q": "Which of the following is an example of social engineering?", "options": ["Phishing emails", "Network encryption", "Using firewalls", "Updating software"], "answer": 0}, {"q": "What is a key risk in the human domain?", "options": ["Weak passwords", "Insider threats", "Malware infections", "Encrypted communications"], "answer": 1}, {"q": "Cyber adversaries use social media for:", "options": ["Identity theft", "Hardware manipulation", "Quantum computing", "None of the above"], "answer": 0}, {"q": "A common tool used in digital forensics is:", "options": ["Firewalls", "Wireshark", "Social engineering", "Encryption algorithms"], "answer": 1}, {"q": "Digital threat intelligence helps organizations by:", "options": ["Monitoring network traffic", "Protecting against physical theft", "Enhancing marketing campaigns", "Strengthening offline security"], "answer": 0}, {"q": "Which of the following is a key challenge in cyber intelligence?", "options": ["Lack of cybersecurity tools", "Rapidly evolving threats", "Decreasing cybercrime rates", "Limited use of encryption"], "answer": 1}, {"q": "The human domain is crucial in cyber intelligence because:", "options": ["Humans are immune to cyber threats", "Social engineering attacks target people", "Only machines process cyber intelligence", "The human domain is unrelated to cybersecurity"], "answer": 1}, {"q": "Phishing attacks primarily exploit which domain of cyber intelligence?", "options": ["Digital", "Electronic", "Human", "Cloud"], "answer": 2}, {"q": "What role does artificial intelligence play in cyber intelligence?", "options": ["Automating threat detection", "Replacing cybersecurity professionals", "Eliminating all cyber threats", "Preventing human errors"], "answer": 0}, {"q": "Digital intelligence helps organizations by:", "options": ["Monitoring online activities", "Reducing cybersecurity investments", "Promoting data leaks", "Eliminating cyber laws"], "answer": 0}, {"q": "The most common type of insider threat is:", "options": ["Malware infections", "Accidental data breaches", "External cyberattacks", "Strong encryption practices"], "answer": 1}, {"q": "Social engineering tactics include:", "options": ["Phishing", "Firewall installation", "Encryption methods", "Cloud security"], "answer": 0}, {"q": "A key reason for increasing cyber threats is:", "options": ["Lack of user awareness", "Decreasing number of hackers", "Government intervention", "Declining technology usage"], "answer": 0}, {"q": "What can cyber intelligence help with?", "options": ["Predicting cyber-attacks", "Enhancing cybersecurity measures", "Reducing false positives in threat detection", "All of the above"], "answer": 3}, {"q": "What are the domains integrated by cyber intelligence?", "options": ["Human, digital, and electronic", "Physical, digital, and mechanical", "Cyber, defense, and social", "None of the above"], "answer": 0}, {"q": "Where does the true power of cyber intelligence domains lie?", "options": ["In their isolation", "In their intersection", "In their individual complexity", "In their simplicity"], "answer": 1}, {"q": "How do human analysts contribute in the multi-domain approach?", "options": ["By writing basic code", "By ignoring electronic signals", "By interpreting threat narratives", "By physically securing data centers"], "answer": 2}, {"q": "What provides real-time alerts in a multi-domain cyber approach?", "options": ["Printed reports", "Electronic signals", "Human intuition", "Social media influencers"], "answer": 1}, {"q": "Which technology is noted for enhancing data security due to its decentralized nature?", "options": ["Blockchain", "Cloud storage", "Flash drives", "Optical disks"], "answer": 0}, {"q": "Which of the following is NOT listed as an emerging technology in cyber intelligence?", "options": ["Artificial Intelligence", "Machine Learning", "Steam Power", "Quantum Computing"], "answer": 2}, {"q": "What will the integration of AI with cybersecurity improve?", "options": ["Hardware degradation", "Threat intelligence", "Office ergonomics", "Physical building security"], "answer": 1}, {"q": "Which domain is described as the core of cyber intelligence?", "options": ["The Human Domain", "The Digital Domain", "The Electronic Domain", "The Physical Domain"], "answer": 0}, {"q": "According to the lecture, who are considered both the strongest and weakest links in cybersecurity?", "options": ["Routers", "Humans", "AI algorithms", "Firewalls"], "answer": 1}, {"q": "What do cyber defenders leverage to counteract human-targeted threats?", "options": ["Human expertise", "More malware", "Unsecured devices", "Phishing techniques"], "answer": 0}, {"q": "Which domain is described as the battlefield of cyber operations?", "options": ["The Digital Domain", "The Human Domain", "The Electronic Domain", "The Space Domain"], "answer": 0}, {"q": "What guarantees the authenticity of intelligence reports using decentralized ledgers?", "options": ["Blockchain", "Cloud computing", "Phishing", "Social engineering"], "answer": 0}, {"q": "What is one of the main goals of spreading misinformation on social media?", "options": ["To manipulate public opinion", "To improve cyber hygiene", "To test network speed", "To promote cybersecurity awareness"], "answer": 0}, {"q": "What makes blockchain's record of cyber threats highly trustworthy?", "options": ["It is transparent and immutable", "It is easily editable", "It is stored locally on one device", "It requires no authentication"], "answer": 0}, {"q": "Tracking cybercriminal activities and secure communications can be effectively managed using:", "options": ["Blockchain", "Plaintext emails", "Unsecured radio", "Public forums"], "answer": 0}, {"q": "Open Source Intelligence (OSINT) gathers information from:", "options": ["Classified government documents", "Publicly available sources", "Private intelligence agencies", "Encrypted databases"], "answer": 1}, {"q": "Which intelligence method involves human interaction for gathering information?", "options": ["sigint", "humint", "OSINT", "ai-driven intelligence"], "answer": 1}, {"q": "A major ethical issue in cyber intelligence is:", "options": ["The use of data for advertising", "Unauthorized surveillance", "Data redundancy", "The inefficiency of AI"], "answer": 1}, {"q": "Which technology is commonly used in big data analytics for cyber intelligence?", "options": ["Blockchain", "Hadoop", "Virtual Reality", "Smartwatches"], "answer": 1}, {"q": "Machine Learning helps cyber intelligence by:", "options": ["Predicting future cyberattacks", "Increasing phishing attempts", "Preventing hardware malfunctions", "Reducing website loading times"], "answer": 0}, {"q": "Which emerging technology is expected to impact cyber intelligence significantly?", "options": ["Quantum Computing", "Mechanical Engineering", "Manual Data Entry", "Radio Broadcasting"], "answer": 0}, {"q": "What is the purpose of network traffic analysis in cyber intelligence?", "options": ["To detect and prevent cyber threats", "to increase website loading speed", "to improve online shopping experiences", "to monitor television broadcasts"], "answer": 0}, {"q": "Which cybersecurity measures help protect an organization's data?", "options": ["Encryption and access controls", "Multi-factor authentication (MFA)", "Firewalls and Intrusion Detection Systems (IDS)", "All of them"], "answer": 3}, {"q": "What are the benefits of integrating machine learning into cyber intelligence?", "options": ["Improved threat detection accuracy", "Automated data analysis and pattern recognition", "Faster response to cyber threats", "All of them"], "answer": 3}, {"q": "Which cybersecurity threats can cyber-intelligence help prevent?", "options": ["Phishing and social engineering attacks", "Malware and ransomware infections", "Insider threats and unauthorized access", "All of them"], "answer": 3}, {"q": "Which of the following best practices enhance cyber-intelligence efforts?", "options": ["Continuous monitoring of networks and endpoints", "Sharing threat intelligence with industry partners", "Using AI-powered security tools for threat detection", "All of them"], "answer": 3}, {"q": "What are key components of a strong cyber-intelligence strategy?", "options": ["Data collection and analysis", "Threat identification and response", "Compliance with cybersecurity regulations", "All of them"], "answer": 3}, {"q": "Which fields are essential for developing effective cyber-intelligence solutions?", "options": ["Data science and analytics", "Computer science and cybersecurity", "Artificial intelligence and automation", "All of them"], "answer": 3}, {"q": "Which technology is commonly used for processing big data?", "options": ["Virtual Reality", "Apache Hadoop", "Satellite Communications", "Traditional Hard Drives"], "answer": 1}, {"q": "One of the key challenges in cyber intelligence is:", "options": ["Handling large volumes of unstructured data", "The lack of cybersecurity threats", "The difficulty of advertising intelligence platforms", "The simplicity of cyber threat detection"], "answer": 0}, {"q": "What does predictive analytics do in cyber intelligence?", "options": ["Makes cyber-attacks more effective", "Prevents the need for security updates", "Helps anticipate future cyber threats", "Reduces the need for cybersecurity experts"], "answer": 2}, {"q": "What is a common application of behavioral analytics in cybersecurity?", "options": ["Detecting insider threats", "Monitoring weather reports", "Reducing internet speed", "Preventing software updates"], "answer": 0}, {"q": "Which emerging technology is expected to impact cyber intelligence significantly?", "options": ["Quantum Computing", "Mechanical Engineering", "Manual Data Entry", "Radio Broadcasting"], "answer": 0}, {"q": "How does machine learning improve threat intelligence?", "options": ["By identifying patterns in cyber threats", "By slowing down security systems", "By eliminating encryption", "By replacing all cybersecurity professionals"], "answer": 0}, {"q": "What role does Blockchain play in cyber intelligence?", "options": ["Ensuring data integrity and security", "Slowing down cyber intelligence operations", "Eliminating the need for threat intelligence feeds", "Allowing cybercriminals to hide online"], "answer": 0}, {"q": "What is the function of Indicators of Attack (IoA)?", "options": ["Identifying tactics used by cybercriminals", "Preventing organizations from collecting intelligence", "Increasing the spread of ransomware", "Eliminating all cybersecurity tools"], "answer": 0}, {"q": "What is an example of structured data?", "options": ["SQL databases", "Social media posts", "Emails", "Voice recordings"], "answer": 0}, {"q": "What is the role of behavior analytics in cybersecurity?", "options": ["Detecting anomalies in user activity", "Increasing the number of cyber-attacks", "Preventing organizations from using AI", "Blocking all access to online systems"], "answer": 0}, {"q": "What does real-time threat intelligence allow organizations to do?", "options": ["Respond to cyber threats quickly", "eliminate all cybersecurity measures", "prevent data encryption", "increase cyber-attack risks"], "answer": 0}, {"q": "Which technologies contribute to improving cyber-intelligence analysis?", "options": ["Artificial Intelligence (AI)", "Machine Learning (ML)", "Big Data Analytics", "All of them"], "answer": 3}, {"q": "What are common sources of cyber intelligence data collection?", "options": ["Open Source Intelligence (OSINT)", "Signals Intelligence (SIGINT)", "Human Intelligence (HUMINT)", "All of them"], "answer": 3}, {"q": "Which of the following are benefits of real-time threat intelligence?", "options": ["Faster response to cyber threats", "Better risk management and decision-making", "Enhanced protection against emerging cyber-threats", "All of them"], "answer": 3}, {"q": "How does AI contribute to financial cybersecurity?", "options": ["By detecting fraudulent transactions using behavioral analysis", "By automating customer service chatbots", "By improving mobile banking experience", "By monitoring ATM transactions manually"], "answer": 3}, {"q": "Which of the following is a key trend shaping the future of cyber intelligence?", "options": ["Social media marketing", "Quantum computing", "Employee wellness programs", "Financial auditing"], "answer": 1}, {"q": "Which of the following is a common tactic used in cyber-espionage?", "options": ["Spear phishing", "Social media marketing", "Employee training", "Financial auditing"], "answer": 0}, {"q": "Which of the following is a key challenge in implementing Corporate Threat Intelligence Programs?", "options": ["Employee satisfaction", "Data overload", "Social media engagement", "Financial auditing"], "answer": 1}, {"q": "What is a major challenge in implementing AI-based cybersecurity solutions?", "options": ["High cost and complexity", "Lack of internet access", "Limited application in cybersecurity", "Lack of interest from organizations"], "answer": 0}, {"q": "What is a common method used in financial fraud detection?", "options": ["Predictive analytics and AI-driven monitoring", "manual data entry verification", "reducing cybersecurity spending", "encouraging customers to share personal information"], "answer": 0}, {"q": "Which cybersecurity framework is commonly used to manage cyber-risks?", "options": ["ISO 27001", "SEO Optimization Guide", "Business Development Model", "Social Media Policy Handbook"], "answer": 0}, {"q": "What is the primary challenge in cyber-intelligence sharing between organizations?", "options": ["Lack of cooperation and trust", "Increased marketing costs", "Decrease in cybersecurity threats", "Increased reliance on social media platforms"], "answer": 0}, {"q": "How can organizations mitigate the risk of phishing attacks?", "options": ["Employee training and email filtering systems", "Increasing advertising campaigns", "Reducing IT department size", "Encouraging employees to ignore security protocols"], "answer": 0}, {"q": "Which technology is commonly used to secure online transactions?", "options": ["Blockchain", "Digital marketing", "Social media algorithms", "Content management systems"], "answer": 0}, {"q": "What does a firewall do?", "options": ["Blocks unauthorized access", "Speeds up the internet", "Deletes viruses automatically", "Monitors social media activity"], "answer": 0}, {"q": "What is the safest way to handle suspicious emails?", "options": ["Open the attachments", "Click on all links to check them", "Ignore and delete them", "Reply to the sender for clarification"], "answer": 2}, {"q": "Which of the following is a strong password example?", "options": ["qwerty", "password123", "A@bC#123!", "111111"], "answer": 2}, {"q": "What does MFA stand for in cybersecurity?", "options": ["Most Frequently Accessed", "Multi-Factor Authentication", "Malware Filtering Application", "Mobile File Access"], "answer": 1}, {"q": "What is the best way to protect sensitive data?", "options": ["Share it with trusted colleagues via email", "Use encryption", "Store it in an unsecured cloud drive", "Write it down on paper"], "answer": 1}, {"q": "What is an example of a cyber-threat?", "options": ["A strong firewall", "A phishing email", "A secured VPN connection", "A complex password"], "answer": 1}, {"q": "Why should you avoid using public Wi-Fi for sensitive transactions?", "options": ["It is too slow", "It has too many users", "Hackers can intercept your data", "It blocks access to some websites"], "answer": 2}, {"q": "What is an example of a secure authentication method?", "options": ["Using the same password for all accounts", "Multi-Factor Authentication (MFA)", "Writing your password on a sticky note", "Sharing login details with colleagues"], "answer": 1}, {"q": "What is the best way to prevent identity theft online?", "options": ["share personal information only with friends", "Use strong, unique passwords and enable MFA", "use the same password for every account", "post your personal details only on secure websites"], "answer": 1}, {"q": "What type of cyber intelligence focuses on publicly available sources?", "options": ["Signals Intelligence (SIGINT)", "Open Source Intelligence (OSINT)", "Human Intelligence (HUMINT)", "Artificial Intelligence (AI) Intelligence"], "answer": 1}, {"q": "What does OSINT stand for?", "options": ["Offline Social Integration Network Technology", "Open Source Intelligence", "Operational Security Integration", "Official System Network Tracking"], "answer": 1}, {"q": "What does SIGINT stand for?", "options": ["Security Intelligence Gateway", "Signals Intelligence", "System Information Gathering Network", "Secure Internet Governance"], "answer": 1}, {"q": "What is a major ethical concern in cyber-intelligence?", "options": ["Data privacy violations", "Increasing network speeds", "Expanding cloud storage", "Improving social media algorithms"], "answer": 0}, {"q": "Which of the following are considered cyber-threat actors?", "options": ["Cybercriminals", "Nation-state hackers", "Insider threats", "All of the above"], "answer": 3}, {"q": "What are common methods of cyber intelligence data collection?", "options": ["OSINT", "Dark web monitoring", "Threat intelligence feeds", "All of the above"], "answer": 3}, {"q": "Which of the following are ethical concerns in cyber-intelligence?", "options": ["Privacy violations", "Bias in AI models", "Government surveillance overreach", "All of the above"], "answer": 3}, {"q": "Which of the following is a benefit of AI in cyber-intelligence?", "options": ["Faster threat detection", "Reduced human workload", "Automated response to attacks", "All of the above"], "answer": 3}, {"q": "Which of the following technologies is expected to impact cyber-intelligence?", "options": ["AI and machine learning", "Quantum computing", "Blockchain", "All of the above"], "answer": 3}, {"q": "Which cybersecurity framework is widely used for managing cybersecurity risk?", "options": ["NIST Cybersecurity Framework", "Facebook Security Guidelines", "Microsoft Office Security Model", "Google Safe Browsing"], "answer": 0}, {"q": "Which of the following are considered cyber-threat actors?", "options": ["Cybercriminals", "Nation-state hackers", "Insider threats", "All of them"], "answer": 3}, {"q": "Which of the following are ethical concerns in cyber-intelligence?", "options": ["Privacy violations", "Bias in AI models", "Government surveillance overreach", "All of them"], "answer": 3}, {"q": "Which of the following technologies is expected to impact cyber-intelligence?", "options": ["AI and machine learning", "Quantum computing", "Blockchain", "All of them"], "answer": 3}, {"q": "What does UEBA stand for?", "options": ["User Email Behavior Analysis", "User and Entity Behavior Analytics", "Universal Enterprise Blockchain Application", "Unified Encryption and Backup Algorithm"], "answer": 1}, {"q": "What is a cryptographic hash function used for?", "options": ["Improving internet speed", "Verifying data integrity", "Increasing file storage capacity", "Enhancing email marketing strategies"], "answer": 1}];
+let current=0,answers={},reviewT=null,questionT=null;
+
+function save(){localStorage.setItem('quizV2',JSON.stringify({questions,current,answers}));}
+let saved=JSON.parse(localStorage.getItem('quizV2')||'null');
+if(saved){questions=saved.questions||questions;current=saved.current||0;answers=saved.answers||{};}
+
+function score(){let s=0;questions.forEach((q,i)=>{if(answers[i]==q.answer)s++;});return s;}
+
+function clearTimers(){clearInterval(reviewT);clearInterval(questionT);review.innerText='';}
+
+function render(){
+if(current>=questions.length) return finish();
+clearTimers();
+let q=questions[current];
+document.getElementById('q').innerText=`Question ${current+1} / ${questions.length}\n${q.q}`;
+opts.innerHTML='';
+q.options.forEach((o,i)=>{
+let b=document.createElement('button');
+b.className='opt';
+b.textContent=String.fromCharCode(65+i)+') '+o;
+if(answers[current]!==undefined){
+b.disabled=true;
+if(i===q.answer)b.classList.add('correct');
+if(i===answers[current] && i!==q.answer)b.classList.add('wrong');
+} else b.onclick=()=>answer(i);
+opts.appendChild(b);
+});
+fill.style.width=((current+1)/questions.length*100)+'%';
+let attempted=Object.keys(answers).length;
+stats.textContent=`Score: ${score()} | Accuracy: ${attempted?((score()/attempted)*100).toFixed(1):0}%`;
+save();
+if(answers[current]===undefined) startQuestionTimer();
+}
+
+function startQuestionTimer(){
+let s=30; timer.textContent='⏱ '+s;
+questionT=setInterval(()=>{s--; timer.textContent='⏱ '+s;
+if(s<=0){clearInterval(questionT); answers[current]=-1; reveal(); startReview();}
+},1000);
+}
+
+function answer(i){clearInterval(questionT); answers[current]=i; reveal(); startReview();}
+
+function reveal(){render();}
+
+function startReview(){
+let r=5;
+review.textContent='Next in '+r;
+reviewT=setInterval(()=>{r--; review.textContent='Next in '+r;
+if(r<0){clearInterval(reviewT); nextQ(false);}
+},1000);
+}
+
+function nextQ(manual){
+if(manual) clearTimers();
+current++;
+render();
+}
+
+function prevQ(){
+clearTimers();
+if(current>0) current--;
+render();
+}
+
+function finish(){
+clearTimers();
+let s=score();
+let wrong='';
+questions.forEach((q,i)=>{
+if(answers[i]!=q.answer){
+let ua=answers[i]>=0?q.options[answers[i]]:'No Answer';
+wrong+=`<div><b>${q.q}</b><br>User: ${ua}<br>Correct: ${q.options[q.answer]}</div><hr>`;
+}
+});
+results.style.display='block';
+results.innerHTML=`<h2>Final Results</h2>
+<p>Score: ${s} / ${questions.length}</p>
+<p>Percentage: ${(s/questions.length*100).toFixed(1)}%</p>
+<button onclick='retakeWrong()'>Retake Wrong Questions</button>
+<button onclick='exportWrong()'>Export Wrong Questions</button>
+<h3>Wrong Answers Review</h3>${wrong}`;
+}
+
+function retakeWrong(){
+let nq=[];
+questions.forEach((q,i)=>{ if(answers[i]!=q.answer) nq.push(q); });
+questions=nq;
+answers={};
+current=0;
+results.style.display='none';
+save();
+render();
+}
+
+function shuffleQuiz(){
+questions=questions.map(q=>{
+let arr=q.options.map((o,i)=>({o:o,idx:i})).sort(()=>Math.random()-0.5);
+return {q:q.q,options:arr.map(x=>x.o),answer:arr.findIndex(x=>x.idx===q.answer)};
+}).sort(()=>Math.random()-0.5);
+answers={}; current=0; render();
+}
+
+function exportWrong(){
+let out='<html><body><h1>Wrong Questions</h1>';
+questions.forEach((q,i)=>{ if(answers[i]!=q.answer) out+='<p>'+q.q+'</p>'; });
+out+='</body></html>';
+let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob([out],{type:'text/html'}));
+a.download='wrong_questions.html'; a.click();
+}
+
+function toggleMode(){document.body.classList.toggle('light');}
+
+document.addEventListener('keydown',e=>{
+let k=e.key.toUpperCase();
+if('ABCD'.includes(k)&&answers[current]===undefined) answer('ABCD'.indexOf(k));
+if(e.key==='ArrowLeft') prevQ();
+if(e.key==='ArrowRight') nextQ(true);
+});
+
+render();
+</script></body></html>
